@@ -1,0 +1,24 @@
+{
+  "name": "inventory-management-system",
+  "version": "1.0.0",
+  "description": "A Laravel-based Inventory Management System",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^0.21.1",
+    "bootstrap": "^5.1.3",
+    "laravel-vite-plugin": "^0.5.0",
+    "lodash": "^4.17.21",
+    "vue": "^3.2.31"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^1.9.3",
+    "vite": "^2.6.14"
+  },
+  "author": "Your Name",
+  "license": "MIT"
+}

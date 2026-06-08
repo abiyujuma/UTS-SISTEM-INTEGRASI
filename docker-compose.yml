@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  traefik:
+    image: traefik:v2.5
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./traefik/acme.json:/acme.json"
+    networks:
+      - web
+
+  app1:
+    build:
+      context: .
+      dockerfile: web/app1/Dockerfile
+
+    environment:
+      - APP_ENV=local
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=inventory
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - REDIS_HOST=redis
+
+    networks:
+      - web
+
+    labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.app1.rule=Host(`app1.local`)"
+    - "traefik.http.routers.inventory.rule=Host(`inventory.local`)"
+    - "traefik.http.services.app1.loadbalancer.server.port=8000"
+
+  app2:
+    build:
+      context: .
+      dockerfile: web/app2/Dockerfile
+
+    environment:
+      - APP_ENV=local
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=inventory
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - REDIS_HOST=redis
+
+    networks:
+      - web
+
+    labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.app2.rule=Host(`app2.local`)"
+    - "traefik.http.services.app2.loadbalancer.server.port=8000"
+
+  mysql:
+    image: mysql:5.7
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inventory
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/my.cnf
+    networks:
+      - web
+
+  redis:
+    image: redis:alpine
+    networks:
+      - web
+
+volumes:
+  mysql_data:
+
+networks:
+  web:

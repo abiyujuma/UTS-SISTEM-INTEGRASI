@@ -1,0 +1,22 @@
+http:
+  routers:
+    app1:
+      rule: "Host(`app1.example.com`)"
+      service: app1-service
+      entryPoints:
+        - web
+    app2:
+      rule: "Host(`app2.example.com`)"
+      service: app2-service
+      entryPoints:
+        - web
+
+  services:
+    app1-service:
+      loadBalancer:
+        servers:
+          - url: "http://app1:80"
+    app2-service:
+      loadBalancer:
+        servers:
+          - url: "http://app2:80"

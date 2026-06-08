@@ -1,0 +1,21 @@
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+providers:
+  file:
+    filename: "/traefik/dynamic.yml"
+
+api:
+  dashboard: true
+  debug: true
+
+certificatesResolvers:
+  myresolver:
+    acme:
+      email: your-email@example.com
+      storage: "/traefik/acme.json"
+      httpChallenge:
+        entryPoint: web
